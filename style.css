@@ -1,0 +1,344 @@
+@font-face{font-family:Roabla;src:url(assets/fonts/Roabla-Regular.woff) format("woff");font-display:swap}
+:root{
+  color-scheme:light;
+  --paper:#fff; --ink:#143a70; --soft:#55749f; --line:#cfe0f5; --sun:#fff0a3;
+  --blue:#2f7fe6; --blue-low:#7db9f6; --btn:#2f7fe6; --btn-on:#1a62c4;
+  --sky:#2f7fe6; --sky-mid:#5ba6f2; --sky-low:#8cc4f8; --haze:#4a96ee; --cloud:1;
+  --pill:#fff; --pill-on:#eaf3fe; --shade:#143a7024; --tag:#e6f0fd; --tag-ink:#1f5fb8; --frame:#fff;
+  --head:Roabla,"Bodoni Moda",Didot,serif; --body:Montserrat,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;
+  --gut:max(5vw,20px); --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* dark mode: langit malam */
+[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#080f20; --ink:#dfe9fb; --soft:#93abd1; --line:#20325a;
+  --blue:#8fbcff; --blue-low:#4673bd; --btn:#2f74d6; --btn-on:#4a8ff0;
+  --sky:#0b1c49; --sky-mid:#1c4189; --sky-low:#3f73c4; --haze:#1b3f86; --cloud:.5;
+  --pill:#131f3d; --pill-on:#21325e; --shade:#0008; --tag:#1a2b54; --tag-ink:#acccff; --frame:#1a2b54;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0;list-style:none}
+h1,h2,h3,.mark,.split{font-family:var(--head);font-weight:400;line-height:1}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+::selection{background:var(--sun);color:#143a70}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--btn);color:#fff;font-weight:600;transition:background .25s,transform .4s var(--ease)}
+.btn:hover{background:var(--btn-on);transform:translateY(-2px)}
+.btn:active{transform:none}
+
+/* pembuka: dua daun jendela kaca bergeser saat halaman dimuat. .go dipasang main.js begitu font siap;
+   kalau skrip gagal, jendela tetap terbuka sendiri setelah 8 detik */
+.sash{position:fixed;z-index:40;inset:0;overflow:hidden;pointer-events:none;--tilt:15deg}
+.sash div,.lid div{position:absolute;left:50%;top:50%;transform:rotate(var(--tilt))}
+.sash i,.lid i{position:absolute;top:-75vmax;width:80vmax;height:150vmax;overflow:hidden;background:linear-gradient(var(--sky) 28%,var(--sky-mid) 56%,var(--sky-low) 74%);box-shadow:0 0 60px #0a1f4a59}
+.sash i{animation:slide-l 1.35s cubic-bezier(.7,0,.16,1) 8s both}
+.sash i:first-child{right:-1px}
+.sash i:last-child{left:0;animation-name:slide-r}
+.sash b,.lid b{position:absolute;top:50%;left:100%;width:150vmax;height:150vmax;margin:-75vmax;transform:rotate(calc(var(--tilt)*-1));background-position:50% 63%;background-size:190vmax auto;background-repeat:repeat-x;opacity:var(--cloud)}
+:is(.sash,.lid) i:last-child b{left:0}
+/* bingkai, palang, dan pantulan kaca */
+.sash i::after,.lid i::after{content:"";position:absolute;inset:0;border:clamp(12px,1.300vw,26px) solid var(--paper);background:linear-gradient(var(--paper) 0 0) 0 56%/100% clamp(12px,1.300vw,26px) no-repeat,linear-gradient(112deg,#fff0 38%,#ffffff3d 38.200% 43%,#fff0 43.200% 45%,#ffffff29 45.200% 46.500%,#fff0 46.700%)}
+.go .sash i{animation-name:open-l;animation-delay:.3s}
+.go .sash i:last-child{animation-name:open-r}
+@keyframes slide-l{to{transform:translateX(-103%)}}
+@keyframes slide-r{to{transform:translateX(103%)}}
+@keyframes open-l{14%{transform:translateX(-1.4%);animation-timing-function:cubic-bezier(.7,0,.16,1)}to{transform:translateX(-103%)}}
+@keyframes open-r{14%{transform:translateX(1.4%);animation-timing-function:cubic-bezier(.7,0,.16,1)}to{transform:translateX(103%)}}
+
+/* nav */
+.nav{position:fixed;z-index:20;top:20px;left:var(--gut);display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;background:var(--pill);box-shadow:0 6px 24px var(--shade);font-size:15px;font-weight:600}
+.nav a{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:99px;transition:background .2s,color .2s}
+.nav a:not(.nav-me):hover,.mode:hover{background:var(--pill-on)}
+.nav a.now{color:var(--blue)}
+.mode{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;transition:background .2s}
+.mode svg{overflow:visible}
+.disc{fill:currentColor;transform-origin:50% 50%;transform:scale(.56);transition:transform .5s var(--ease)}
+.bite{fill:#000;transform:translate(16px,-12px);transition:transform .5s var(--ease)}
+.rays{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-origin:50% 50%;transition:transform .5s var(--ease),opacity .25s}
+[data-theme=dark] .disc{transform:none}
+[data-theme=dark] .bite{transform:translate(5px,-4px)}
+[data-theme=dark] .rays{transform:rotate(60deg) scale(.3);opacity:0}
+/* tema baru melebar dari tombol */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.nav .nav-me{padding:0 2px}
+.nav-me img{border-radius:50%;transition:transform .5s var(--ease)}
+.nav-me:hover img{transform:rotate(-14deg) scale(1.08)}
+
+/* sky */
+.sky{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:linear-gradient(var(--sky),var(--sky-mid) 55%,var(--sky-low))}
+/* bintang (gambar dari main.js) dan bulan, hanya di malam hari */
+[data-theme=dark] .sky::before,[data-theme=dark] .sky::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--stars-a) 0 0/1100px;-webkit-mask:linear-gradient(#000 45%,#0000 78%);mask:linear-gradient(#000 45%,#0000 78%)}
+[data-theme=dark] .sky::after{background-image:var(--stars-b);animation:twinkle 5s ease-in-out infinite alternate}
+[data-theme=dark] :is(.hero,.foot) .sky::before{background:radial-gradient(circle at var(--moon),#fff8df 0 calc(var(--mr) - 1px),#ffefb84d var(--mr),#ffefb81f calc(var(--mr)*2.2),#ffefb800 calc(var(--mr)*4.5)),var(--stars-a) 0 0/1100px}
+.sky{--moon:81% 17%;--mr:clamp(26px,2.700vw,52px)}
+.foot .sky{--moon:84% 13%}
+@keyframes twinkle{from{opacity:.15}to{opacity:1}}
+.sky .puff,.sky .bank,.show-sky .run{opacity:var(--cloud)}
+.sky .puff,.sky .bank{position:absolute;max-width:none;will-change:transform}
+.sky .bank{left:-4%;width:108%;bottom:-3%}
+/* awan looping: gambar bank menyambung kiri-kanan, .run berisi dua salinan dan bergeser tepat satu salinan */
+.run{display:block;width:200%;aspect-ratio:4800/880;background:0 0/50% 100% repeat-x;animation:drift 95s linear infinite}
+.bank-a{background-image:url(assets/sky/bank-a.webp)}
+.bank-b{background-image:url(assets/sky/bank-b.webp)}
+@keyframes drift{from{transform:translateX(-50%)}to{transform:none}}
+/* awan kecil menyeberang dari luar kiri ke luar kanan */
+.sky .puff{left:-50vw;animation:cross 110s linear infinite}
+@keyframes cross{from{translate:0}to{translate:155vw}}
+.still .run,.still .puff,.still .plane{animation-play-state:paused}
+.sky .haze{position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(transparent,color-mix(in srgb,var(--sky) 90%,transparent))}
+
+/* hero */
+/* .door: ruang scroll untuk masuk lewat jendela; hero menempel sampai kertas Works menutupinya */
+:root{--hh:max(100lvh,600px);--bar:calc(100lvh - 100svh);--lead:26}
+.door{height:calc(var(--hh)*2.42 + var(--lead)*1vw)}
+.hero{position:sticky;top:0;height:var(--hh);overflow:hidden}
+.panes{position:absolute;inset:0;transform-origin:0 0}
+.mark{white-space:nowrap}
+.hero .mark{position:absolute;left:calc(var(--gut) - .04em);bottom:calc(128px + var(--bar));font-size:min(27vw,62svh);color:var(--blue);pointer-events:none}
+.glass{position:absolute;inset:0}
+.glass .mark{color:#fff}
+.hero .bank{bottom:calc(120px - 14vw)}
+.hero .haze{height:68%;background:linear-gradient(transparent,color-mix(in srgb,var(--haze) 65%,transparent) 30%,var(--haze) 76%)}
+.hero .p1{width:26%;top:12%;animation-delay:-76s}
+.hero .p2{width:20%;top:21%;animation-delay:-51s}
+.plane{position:absolute;top:27%;left:0;animation:fly 48s linear -14s infinite}
+.plane::before{content:"";position:absolute;right:calc(100% - 6px);top:50%;width:30vw;height:3px;margin-top:-2px;background:linear-gradient(90deg,#fff0,#ffffffb0)}
+@keyframes fly{from{transform:rotate(-7deg) translateX(-10vw)}to{transform:rotate(-7deg) translateX(150vw)}}
+.pane{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:#fff}
+.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity .9s,transform 1.6s var(--ease)}
+.pane::after{content:"";position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--sky) 22%,transparent),color-mix(in srgb,var(--sky) 60%,transparent));opacity:0;transition:opacity .7s}
+.pane span{position:absolute;z-index:1;left:18px;top:14px;right:14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(8px);transition:.4s var(--ease)}
+.pane.on img{opacity:1;transform:none}
+.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s,transform .9s var(--ease)}
+.pic .clip.on,.pane.on .clip.on{opacity:1}
+.pane.on::after{opacity:1}
+.pane:hover::after,.pane:focus-visible::after{opacity:1;background:linear-gradient(#143a70cc,#143a7000 38%)}
+.pane:hover span,.pane:focus-visible span{opacity:1;transform:none}
+.pane:focus-visible{outline:4px solid var(--sun);outline-offset:-8px}
+.intro{position:absolute;left:var(--gut);bottom:calc(44px + var(--bar));display:flex;align-items:center;gap:28px;font-size:18px}
+
+/* works: grid sejajar di satu bidang miring 6 derajat. --x --y --w --h dalam vw, diisi dari main.js */
+.works{position:relative;z-index:1;height:144vw;margin-top:calc(var(--hh)*-1 - var(--lead)*1vw);overflow:clip;--a:6deg;--t:.1051}
+.works::before{content:"";position:absolute;inset:32vw 0 0;background:var(--paper)}
+.sheet{position:absolute;inset:0 0 auto;height:140vw;transform:rotate(var(--a))}
+.piece{position:absolute;left:calc(var(--x)*1vw);top:calc(var(--y)*1vw);width:calc(var(--w)*1vw)}
+.word{font:400 15vw/1 var(--head);white-space:nowrap}
+h2.word{--x:10;--y:11;width:auto;color:#fff}
+.edge{--x:-20;--y:20;--w:140;height:30vw;overflow:hidden;background:var(--paper)}
+.edge .word{position:absolute;left:30vw;top:-9vw;color:var(--blue)}
+.ink{height:calc(var(--h)*1vw);overflow:hidden;background:var(--sky-mid)}
+.ink canvas{display:block;width:100%;height:100%}
+.bar{height:calc(var(--h)*1vw);background:linear-gradient(#7d95dd,#1c62bd);mix-blend-mode:multiply;opacity:.88}
+[data-theme=dark] .bar{mix-blend-mode:normal;opacity:.8}
+.card{z-index:2}
+.card:hover,.card:focus-visible{z-index:3}
+.pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--line)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform .9s var(--ease)}
+.card:hover .pic :is(img,.clip){transform:scale(1.06) translate(var(--px,0),var(--py,0))}
+.pic .frame{opacity:0}.pic .frame.on{opacity:1}
+.tab{position:absolute;top:-1vw;left:calc(100% - .8vw);min-height:13.5vw;padding:18px 9px;writing-mode:vertical-rl;color:#fff;background:linear-gradient(#5d80d6f2,#0d4c9ef7);clip-path:inset(-12px);transition:clip-path .5s var(--ease)}
+.tab::after{content:"";position:absolute;inset:0;border:1px solid #a9c8f5;transform:translate(7px,-7px)}
+.tab b,.tab small{display:block;white-space:nowrap;line-height:1.35}
+.tab b{font-weight:600;font-size:clamp(15px,1.1vw,21px);letter-spacing:.04em}
+.tab small{font-size:clamp(12.5px,.85vw,16px);font-weight:500}
+/* animasi masuk: .in dipasang main.js saat objek terlihat. --shut titik mulai, --gone arah tirai biru pergi */
+.dl{--shut:inset(0 100% 0 0);--gone:inset(0 0 0 100%)}
+.dr{--shut:inset(0 0 0 100%);--gone:inset(0 100% 0 0)}
+.du{--shut:inset(100% 0 0 0);--gone:inset(0 0 100% 0)}
+.dd{--shut:inset(0 0 100% 0);--gone:inset(100% 0 0 0)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#6f90e2,#0d4c9e);clip-path:var(--gone);pointer-events:none}
+.js .card:not(.in) .pic{clip-path:var(--shut)}
+.js .ink:not(.in),.js .bar:not(.in),.js .works .lily:not(.in){visibility:hidden}
+.card.in{animation:float 1.2s var(--ease) var(--wait,0s) backwards}
+.card.in .pic{animation:wipe .65s cubic-bezier(.7,0,.2,1) var(--wait,0s) backwards}
+.card.in .pic::after{animation:leave .75s cubic-bezier(.7,0,.2,1) calc(var(--wait,0s) + .22s) backwards}
+.card.in .pic img:first-child{animation:settle 1.5s var(--ease) calc(var(--wait,0s) + .25s) backwards}
+.ink.in{animation:wipe 1.3s cubic-bezier(.7,0,.15,1) backwards}
+.bar.in{animation:wipe .8s cubic-bezier(.7,0,.15,1) .65s backwards}
+@keyframes wipe{from{clip-path:var(--shut)}to{clip-path:inset(0)}}
+@keyframes leave{from{clip-path:inset(0)}to{clip-path:var(--gone)}}
+@keyframes settle{from{transform:scale(1.35)}}
+@keyframes float{from{translate:0 3vw}}
+.word i{display:inline-block;font-style:normal}
+.js .word:not(.in) i{opacity:0}
+.word.in i{animation:rise 1s var(--ease) calc(var(--n)*.07s) backwards}
+@keyframes rise{from{translate:0 .75em;rotate:9deg;opacity:0}}
+.js .card:not(.in) .tab{clip-path:inset(-12px -12px 110% -12px)}
+/* info karya baru turun saat di-hover; di layar sentuh selalu terlihat */
+@media(hover:hover) and (pointer:fine){
+  .card .tab{clip-path:inset(-12px -12px 110% -12px)}
+  .card:is(:hover,:focus-visible) .tab{clip-path:inset(-12px)}
+  .tab>*{opacity:0;transform:translateY(-14px);transition:opacity .2s,transform .5s var(--ease)}
+  .card:is(:hover,:focus-visible) .tab>*{opacity:1;transform:none;transition:opacity .35s .14s,transform .6s var(--ease) .1s}
+}
+.card:focus-visible{outline:4px solid var(--blue);outline-offset:6px}
+
+/* bunga */
+.lily{position:absolute;height:auto;pointer-events:none;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
+/* di Works: tumbuh dari balik karya di margin kiri */
+.works .lily{--x:3.5;--y:33;--w:21;z-index:1;transform:rotate(-22deg);transform-origin:50% 100%}
+
+.works .lily.in{animation:grow 1.9s cubic-bezier(.3,.6,.2,1) .35s backwards,sway 9s ease-in-out infinite alternate}
+@keyframes grow{from{clip-path:inset(100% 0 0 0);scale:.7}to{clip-path:inset(0);scale:1}}
+.show .lily{width:42%;right:6%;top:-27%}
+.works,.comm{overflow-x:clip}
+
+/* commissions */
+.comm{position:relative;--bh:clamp(340px,62vh,640px);scroll-margin-top:calc(27vh - var(--bh))}
+.band{position:relative;z-index:1;height:var(--bh);overflow:hidden;clip-path:polygon(0 0,100% calc(var(--k,1)*10.510vw),100% 100%,0 100%)}
+.band .bank{bottom:-13%}
+.band .p1{width:22%;top:10%;animation-delay:-62s}
+.band .haze{height:62%;background:linear-gradient(transparent,var(--sky) 88%)}
+.split{position:absolute;left:0;right:0;top:var(--bh);text-align:center;white-space:nowrap;font-size:min(15.500vw,270px);transform:translateY(calc(-50% + var(--s,0) * 1em))}
+.band .split{color:#fff}
+h2.split{color:var(--blue);background:linear-gradient(var(--blue) 45%,var(--blue-low) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.comm-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(48px,8vw,140px);max-width:1500px;margin:0 auto;padding:calc(min(15.500vw,270px)*.62 + 64px) var(--gut) 160px}
+.show{position:sticky;top:max(110px,calc(50vh - 240px));align-self:start;aspect-ratio:16/10;margin:24px 0}
+.show-sky,.show-pane{position:absolute;overflow:hidden}
+.show-sky{inset:-4% 34% 22% 2%;background:linear-gradient(var(--sky),var(--sky-low));transform:rotate(9deg)}
+.show-sky .run{position:absolute;left:0;bottom:-6%;width:auto;height:80%}
+.show-pane{inset:12% 0 auto 8%;aspect-ratio:16/9;background:var(--sky-low);border:10px solid var(--frame);transform:rotate(-5deg);transition:transform .8s var(--ease)}
+.show-pane[href]:hover{transform:rotate(-2deg) scale(1.02)}
+.show-pane>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:slide .7s var(--ease)}
+@keyframes slide{from{clip-path:inset(0 0 100% 0);transform:scale(1.12)}to{clip-path:inset(0);transform:none}}
+.group+.group{margin-top:56px}
+.group h3{display:flex;align-items:center;gap:16px;font-size:44px}
+.tag{font:600 13px/1 var(--body);padding:8px 12px;border-radius:99px;background:var(--tag);color:var(--tag-ink)}
+.tag.open{background:var(--sun);color:#5c4a00}
+.item{border-bottom:1px solid var(--line)}
+.item button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:76px;padding:0;border:0;background:none;color:inherit;font:600 18px/1.2 var(--body);text-align:left;cursor:pointer;transition:padding .5s var(--ease),color .25s}
+.item button:hover{padding-left:12px;color:var(--blue)}
+.item .price{font:400 38px/1 var(--head);-webkit-text-stroke:.4px}
+.item.on button{color:var(--blue);padding-left:0}
+.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--ease),visibility .5s}
+.fold>div{overflow:hidden}
+.item.on .fold{grid-template-rows:1fr;visibility:visible}
+.fold dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px 16px;padding:4px 0 24px;font-size:15px}
+.fold dl>div{display:contents}
+.fold dt{color:var(--soft)}
+.fold .btn{margin:4px 0 32px}
+
+/* commissions versi baru (.v2): kolase miring di kiri, daftar harga lurus di kanan */
+.show-ink{display:none}
+.v2 .show-sky{display:none}
+.v2 .comm-in{grid-template-columns:52vw minmax(0,600px);gap:clamp(40px,6vw,130px);max-width:none;margin:0;padding-left:0}
+.v2 .show{aspect-ratio:auto;height:42vw;top:max(90px,calc(50vh - 20vw));margin:0}
+.v2 .show-ink{display:block;position:absolute;left:-8vw;top:1vw;width:48vw;height:27vw;transform:rotate(6deg)}
+.v2 .show .lily{width:17vw;right:-1vw;top:-6vw;rotate:8deg}
+.v2 .show-pane{inset:9vw auto auto 8vw;width:42vw;border:0;transform:rotate(6deg);transition:transform .8s var(--ease)}
+.v2 .show-pane[href]:hover{transform:rotate(6deg) scale(1.015)}
+/* ganti tier: kaca baru bergeser menutup kaca lama, --dir arah gesernya */
+.v2 .show-pane>*{animation:none;transition:none}
+.v2 .show-pane>:last-child:not(:first-child){animation:glass-in .85s cubic-bezier(.7,0,.16,1);box-shadow:0 0 0 clamp(8px,.8vw,15px) var(--paper)}
+.v2 .show-pane>:first-child:not(:last-child){animation:glass-out .85s cubic-bezier(.7,0,.16,1) both}
+@keyframes glass-in{from{transform:translateX(calc(var(--dir,1)*104%))}}
+@keyframes glass-out{to{transform:translateX(calc(var(--dir,1)*-30%))}}
+.v2 .group+.group{margin-top:72px}
+.v2 .group h3{font-size:clamp(46px,4vw,72px);margin-bottom:10px}
+.v2 .item button{min-height:92px;font-size:20px}
+.v2 .item .price{font-size:clamp(44px,3.400vw,62px);transition:transform .5s var(--ease);transform-origin:100% 50%}
+.v2 .item.on .price{transform:scale(1.22)}
+.v2 .fold dl{grid-template-columns:1fr 1fr;gap:20px 28px;padding:6px 0 28px}
+.v2 .fold dl>div{display:block}
+.v2 .fold dt{font-size:13px}
+.v2 .fold dd{font-weight:600}
+/* masuk bertahap */
+.js .v2 .group>*{transition:opacity .7s,translate .9s var(--ease);transition-delay:calc(var(--n)*.07s)}
+.js .v2 .group>:not(.in){opacity:0;translate:0 42px}
+.js .v2 .show:not(.in) .show-pane{clip-path:inset(0 100% 0 0)}
+.v2 .show.in .show-pane{animation:wipe-l 1s cubic-bezier(.7,0,.16,1) .25s backwards}
+@keyframes wipe-l{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+/* footer */
+.foot{position:relative;height:100svh;min-height:600px;overflow:hidden;color:#fff}
+.foot .bank{bottom:-37%}
+.foot .p1{width:17%;top:21%;animation-delay:-92s}
+.foot .p2{width:14%;top:23%;animation-delay:-40s}
+/* penutup: daun jendela yang sama menutup sebagian saat sampai di ujung. --q 1 terbuka, 0 tertutup, dari main.js */
+.lid{position:absolute;inset:0;overflow:hidden;pointer-events:none;--tilt:15deg;--gap:37vw}
+.lid i{top:-60vmax;width:34vmax;height:120vmax;will-change:transform}
+.lid b{width:80vmax;height:120vmax;margin:-60vmax 0 0 -62vmax}
+.lid i:last-child b{margin-left:-18vmax}
+.lid i:first-child{right:var(--gap);transform:translateX(calc(var(--q,0)*-40vw))}
+.lid i:last-child{left:var(--gap);transform:translateX(calc(var(--q,0)*40vw))}
+.foot .mark{position:absolute;left:0;right:0;bottom:13%;text-align:center;font-size:min(26vw,60svh);background:linear-gradient(#fff 45%,#b5d9fd 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.links{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px clamp(12px,3vw,48px);padding:clamp(88px,13vh,140px) var(--gut) 0;font:400 clamp(32px,3.600vw,56px)/1 var(--head)}
+.links a{position:relative;display:block;padding:12px 8px}
+.links a::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.links a:hover::after,.links a:focus-visible::after{transform:none;transform-origin:left}
+.links a:focus-visible{outline-color:#fff}
+
+/* play cursor. .cursor hanya posisi, .cursor-pop hanya skala, jadi munculnya tepat di titik kursor */
+.cursor{position:fixed;z-index:30;left:0;top:0;pointer-events:none}
+.cursor-pop{position:absolute;left:-44px;top:-44px;width:88px;height:88px;display:grid;place-items:center;border-radius:50%;color:#2f7fe6;background:radial-gradient(circle,#fff 0 27px,#ffffff80 27.500px 35px,#ffffff40 35.500px 43px,#fff0 44px);transform:scale(0);opacity:0;transition:transform .22s ease-in,opacity .12s .1s}
+.cursor.on .cursor-pop{transform:none;opacity:1;transition:transform .42s cubic-bezier(.34,1.7,.5,1),opacity .08s}
+.cursor.on.press .cursor-pop{transform:scale(.84);transition-duration:.12s}
+@media(hover:hover) and (pointer:fine){.js .play,.js .play *{cursor:none}}
+
+@media(max-width:1000px){
+  .sky .bank{width:170%;left:-30%}
+  .foot .bank{bottom:-22%}
+  .hero .bank{bottom:16%}
+  .comm-in{grid-template-columns:minmax(0,1fr);gap:40px;padding-bottom:110px}
+  .show{position:relative;top:0;width:min(100%,560px);margin:24px auto}
+  .v2 .comm-in{grid-template-columns:minmax(0,1fr);padding-left:var(--gut);gap:28px}
+  .v2 .show{position:relative;top:0;width:100vw;height:66vw;margin:0 calc(var(--gut)*-1)}
+  .v2 .show-ink{top:2vw;width:82vw;height:44vw}
+  .v2 .show-pane{inset:12vw auto auto 9vw;width:82vw}
+  .v2 .show .lily{width:27vw;right:3vw;top:-9vw}
+}
+@media(max-aspect-ratio:1/1){.sash{--tilt:11deg}.sash b{background-position:50% 78%}.lid{--tilt:11deg;--gap:55vw}.lid b{background-position:50% 92%}}
+@media(max-width:640px){
+  .sash{--tilt:11deg}
+  .sash b{background-position:50% 78%}
+  .nav{top:12px;left:50%;translate:-50% 0;width:max-content}
+  .hero .mark{font-size:41vw;bottom:calc(158px + var(--bar));left:50%;translate:-50% 0}
+  .intro{left:0;right:0;bottom:calc(32px + var(--bar));flex-direction:column;gap:16px;font-size:16px}
+  .sky .bank{width:230%;left:-60%}
+  .hero .bank{bottom:26%}
+  .hero .p1,.hero .p2,.foot .p1,.foot .p2,.band .p1{width:46%}
+  .comm{--bh:320px}
+  .sky{--moon:76% 35%}
+  .foot .sky{--moon:20% 43%}
+  .nav a:not(.nav-me){padding:0 12px}
+  .group h3{font-size:38px}
+  .links{display:grid;grid-template-columns:auto auto;justify-content:center;text-align:center;font-size:40px;padding-top:110px}
+  .foot .mark{font-size:41vw;bottom:25%}
+  .foot .bank{bottom:-9%}
+  .foot .p1{top:33%}
+  .foot .p2{top:38%}
+  .comm-in{padding-top:calc(15.500vw*.62 + 52px)}
+}
+/* tablet sentuh lebar: label diperkecil supaya muat di sela kolom */
+@media(min-width:1001px) and (hover:none){.tab{padding:8px 5px}.tab b{font-size:12.5px;letter-spacing:0}.tab small{font-size:11px}}
+@media(hover:none){.card.in .tab{transition-delay:.75s}}
+@media(max-width:1000px){
+  .works{height:762vw}
+  .sheet{height:100%;transform:none}
+  :root{--lead:52}
+  .works::before{top:64vw}
+  .edge{--mx:-20;--my:41;--mw:140;height:40vw}
+  .edge .word{left:27.150vw;top:-16vw}
+  .piece{left:calc(var(--mx)*1vw);top:calc((var(--my) + var(--mx)*var(--t))*1vw);width:calc(var(--mw)*1vw);transform:rotate(var(--a));transform-origin:0 0}
+  .ink,.bar{height:calc(var(--mh)*1vw)}
+  .word{font-size:27vw}
+  .works .lily{--mx:4;--my:259;--mw:36;transform:rotate(calc(var(--a) - 12deg));transform-origin:50% 100%}
+  h2.word{--mx:7;--my:25}
+  .tab{top:-2vw;left:calc(100% - 12px);min-height:62%;padding:8px 6px}
+  .tab b{font-size:clamp(12.5px,2.2vw,20px);letter-spacing:0}.tab small{font-size:clamp(11px,1.8vw,16px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .sash{display:none}
+  .plane{left:62%}
+  .door{height:auto}
+  .works{margin-top:0;background:linear-gradient(var(--sky),var(--sky-mid) 40vw)}
+  .sky .puff{translate:105vw}
+  .sky .p2{translate:62vw}
+}
